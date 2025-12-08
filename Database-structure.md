@@ -18,15 +18,16 @@ I will use these data types below. Note that they don't suggest anything about t
 - If there is no default value, then the "default" column will be empty. If it's null, it will be `NULL`. If it's an empty string, it will be `''`.
 - TBC means something is to be confirmed.
 ## `users`
-| Name            | Type  | Collation                                       | Default    | Key properties |
-|-----------------|-------|-------------------------------------------------|------------|----------------|
-| `id`            | `int` |                                                 |            | PK, AI         |
-| `email`         | `str` | `utf8mb4_bin`                                   |            | U              |
-| `username`      | `str` | `utf8mb4_unicode_520_ci`                        |            |                |
-| `tag`           | `str` | `utf8mb4_bin` or `utf8mb4_unicode_520_ci` (TBC) | `''`       |                |
-| `points`        | `int` |                                                 | `0`        |                |
-| `pfp_link`      | `str` | `utf8mb4_bin`                                   | `''` (TBC) |                |
-| `notes_visited` | `int` |                                                 | `0`        |                |
+| Name               | Type   | Collation                                       | Default    | Key properties |
+|--------------------|--------|-------------------------------------------------|------------|----------------|
+| `id`               | `int`  |                                                 |            | PK, AI         |
+| `email`            | `str`  | `utf8mb4_bin`                                   |            | U              |
+| `username`         | `str`  | `utf8mb4_unicode_520_ci`                        |            |                |
+| `tag`              | `str`  | `utf8mb4_bin` or `utf8mb4_unicode_520_ci` (TBC) | `''`       |                |
+| `points`           | `int`  |                                                 | `0`        |                |
+| `pfp_link`         | `str`  | `utf8mb4_bin`                                   | `''` (TBC) |                |
+| `notes_visited`    | `int`  |                                                 | `0`        |                |
+| `last_upload_time` | `date` |                                                 |            |                |
 
 ## `notes`
 | Name           | Type                                                                                                                             | Collation | Default | Key properties |
@@ -97,12 +98,6 @@ If migrating the database using `db_migrator.ts`, some subjects may be `'Invalid
 | `id`      | `int` |           |         | PK, AI                       |
 | `note_id` | `int` |           |         | REFERENCES(notes.id)         |
 | `list_id` | `int` |           |         | REFERENCES(reading_lists.id) |
-
-## `last_upload_times`
-| Name      | Type   | Collation | Default | Key properties           |
-|-----------|--------|-----------|---------|--------------------------|
-| `user_id` | `int`  |           |         | PK, REFERENCES(users.id) |
-| `time`    | `date` |           |         |                          |
 
 ## `canvas_pixels`
 Despite what it looks like, the original table did not actually store the history of the canvas. Old pixels were overwritten when new ones were stored. Thus the `time` field will not be carried over to the new database.
