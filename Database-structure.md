@@ -45,19 +45,19 @@ where
 
 ## `notes`
 | Name           | Type                                                                                                                             | Collation | Default | Key properties |
-|-----------------|----------------------------------------------------------------------------------------------------------------------------------|-----------|---------|----------------|
-| `id`            | `int`                                                                                                                            |           |         | PK, AI         |
-| `title`         | `str`                                                                                                                            |           |         |                |
-| `description`   | `str`                                                                                                                            |           |         |                |
-| `type`          | `enum('GoogleDocument', 'GoogleDriveFolder', 'GoogleSlides', 'JupyterNoteook', 'Image', 'Video', 'Quizlet', 'Notion', 'Others')` |           |         |                |
-| `link`          | `str`                                                                                                                            |           |         |                |
-| `topics`        | `str`                                                                                                                            |           | `''`    |                |
-| `year`          | `enum(1, 2, 3, 4, 5, 6, 7)`                                                                                                      |           |         |                |
-| `term`          | `enum(1, 2, 3, 4)`                                                                                                               |           | `1`     |                |
-| `is_file`       | `bool`                                                                                                                           |           |         |                |
-| `status`        | `enum(1, 2, 3)` (TBC)                                                                                                            |           | `1`     |                |
-| `creation_time` | `date`                                                                                                                           |           |         |                |
-| `visits`        | `int`                                                                                                                            |           | `0`     |                |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------|-----------|---------|----------------|
+| `id`           | `int`                                                                                                                            |           |         | PK, AI         |
+| `title`        | `str`                                                                                                                            |           |         |                |
+| `description`  | `str`                                                                                                                            |           |         |                |
+| `type`         | `enum('GoogleDocument', 'GoogleDriveFolder', 'GoogleSlides', 'JupyterNoteook', 'Image', 'Video', 'Quizlet', 'Notion', 'Others')` |           |         |                |
+| `link`         | `str`                                                                                                                            |           |         |                |
+| `topics`       | `str`                                                                                                                            |           | `''`    |                |
+| `year`         | `enum(1, 2, 3, 4, 5, 6, 7)`                                                                                                      |           |         |                |
+| `term`         | `enum(1, 2, 3, 4)`                                                                                                               |           | `1`     |                |
+| `is_file`      | `bool`                                                                                                                           |           |         |                |
+| `status`       | `enum(1, 2, 3)`                                                                                                                  |           | `1`     |                |
+| `time_created` | `date`                                                                                                                           |           |         |                |
+| `visits`       | `int`                                                                                                                            |           | `0`     |                |
 
 ## `comments`
 | Name       | Type   | Collation | Default | Key properties       |
@@ -75,11 +75,11 @@ where
 | `note_id` | `int` |           |         | PK, REFERENCES(notes.id) |
 
 ## `notes_ratings`
-| Name     | Type    | Collation | Default | Key properties           |
-|----------|---------|-----------|---------|--------------------------|
-| `userId` | `int`   |           |         | PK, REFERENCES(users.id) |
-| `noteId` | `int`   |           |         | PK, REFERENCES(notes.id) |
-| `rating` | `float` |           | (TBC)   |                          |
+| Name      | Type    | Collation | Default | Key properties           |
+|-----------|---------|-----------|---------|--------------------------|
+| `user_id` | `int`   |           |         | PK, REFERENCES(users.id) |
+| `note_id` | `int`   |           |         | PK, REFERENCES(notes.id) |
+| `rating`  | `float` |           | (TBC)   |                          |
 
 ## `notes_subjects`
 | Name      | Type          | Collation | Default | Key properties           |
@@ -127,17 +127,17 @@ Despite what it looks like, the original table did not actually store the histor
 | `x`       | `int`   |               |         | PK                   |
 | `y`       | `int`   |               |         | PK                   |
 | `user_id` | `int`   |               |         | REFERENCES(users.id) |
-| `color`   | `color` | `utf8mb4_bin` |         |                      |
+| `colour`  | `color` | `utf8mb4_bin` |         |                      |
 
 ## `reports`
-| Name               | Type   | Collation | Default | Key properties       |
-|--------------------|--------|-----------|---------|----------------------|
-| `id`               | `int`  |           |         | PK, AI               |
-| `reporter_id`      | `int`  |           |         | REFERENCES(users.id) |
-| `note_id`          | `int`  |           |         | REFERENCES(notes.id) |
-| `title`            | `str`  |           |         |                      |
-| `description`      | `str`  |           |         |                      |
-| `send_time`        | `date` |           |         |                      |
+| Name            | Type   | Collation | Default | Key properties       |
+|-----------------|--------|-----------|---------|----------------------|
+| `id`            | `int`  |           |         | PK, AI               |
+| `reporter_id`   | `int`  |           |         | REFERENCES(users.id) |
+| `note_id`       | `int`  |           |         | REFERENCES(notes.id) |
+| `title`         | `str`  |           |         |                      |
+| `description`   | `str`  |           |         |                      |
+| `time_reported` | `date` |           |         |                      |
 
 ## `threads`
 | Name          | Type                                      | Collation | Default | Key properties       |
@@ -156,4 +156,4 @@ Despite what it looks like, the original table did not actually store the histor
 | `receiver_id` | `int`  |           |         | REFERENCES(users.id)   |
 | `message`     | `str`  |           |         |                        |
 | `read`        | `bool` |           | 0       |                        |
-| `send_time`   | `date` |           |         |                        |
+| `time_sent`   | `date` |           |         |                        |
