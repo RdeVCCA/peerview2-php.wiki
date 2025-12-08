@@ -56,7 +56,7 @@ where
 | `term`          | `enum(1, 2, 3, 4)`                                                                                                               |           | `1`     |                |
 | `is_file`       | `bool`                                                                                                                           |           |         |                |
 | `status`        | `enum(1, 2, 3)` (TBC)                                                                                                            |           | `1`     |                |
-| `creation_date` | `date`                                                                                                                           |           |         |                |
+| `creation_time` | `date`                                                                                                                           |           |         |                |
 | `visits`        | `int`                                                                                                                            |           | `0`     |                |
 
 ## `comments`
@@ -137,7 +137,7 @@ Despite what it looks like, the original table did not actually store the histor
 | `note_id`          | `int`  |           |         | REFERENCES(notes.id) |
 | `title`            | `str`  |           |         |                      |
 | `description`      | `str`  |           |         |                      |
-| `time`             | `date` |           |         |                      |
+| `send_time`        | `date` |           |         |                      |
 
 ## `threads`
 | Name          | Type                                      | Collation | Default | Key properties       |
@@ -156,4 +156,4 @@ Despite what it looks like, the original table did not actually store the histor
 | `receiver_id` | `int`  |           |         | REFERENCES(users.id)   |
 | `message`     | `str`  |           |         |                        |
 | `read`        | `bool` |           | 0       |                        |
-| `date`        | `date` |           |         |                        |
+| `send_time`   | `date` |           |         |                        |
