@@ -120,12 +120,12 @@ Despite what it looks like, the original table did not actually store the histor
 | `time_reported` | `date` |           |         |                      |
 
 ## `threads`
-| Name      | Type                                      | Collation | Default | Key properties       |
-|-----------|-------------------------------------------|-----------|---------|----------------------|
-| `id`      | `int`                                     |           |         | PK, AI               |
-| `note_id` | `int`                                     |           |         | REFERENCES(notes.id) |
-| `title`   | `str`                                     |           |         |                      |
-| `type`    | `enum('CollaborationRequest', 'Comment')` |           |         |                      |
+| Name      | Type                                           | Collation | Default | Key properties       |
+|-----------|------------------------------------------------|-----------|---------|----------------------|
+| `id`      | `int`                                          |           |         | PK, AI               |
+| `note_id` | `int`                                          |           |         | REFERENCES(notes.id) |
+| `title`   | `str`                                          |           |         |                      |
+| `type`    | `enum('CollaborationRequest', 'CommentAlert')` |           |         |                      |
 
 ## `messages`
 | Name          | Type   | Collation | Default | Key properties         |
