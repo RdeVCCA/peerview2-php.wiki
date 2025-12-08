@@ -34,7 +34,7 @@ I will use these data types below. Note that they don't suggest anything about t
 | `id`           | `int`                                                                                                                            |           |         | PK, AI         |
 | `title`        | `str`                                                                                                                            |           |         |                |
 | `description`  | `str`                                                                                                                            |           |         |                |
-| `type`         | `enum('GoogleDocument', 'GoogleDriveFolder', 'GoogleSlides', 'JupyterNoteook', 'Image', 'Video', 'Quizlet', 'Notion', 'Others')` |           |         |                |
+| `type`         | `enum('GoogleDocument', 'GoogleDriveFolder', 'GoogleSlides', 'JupyterNotebook', 'Image', 'Video', 'Quizlet', 'Notion', 'Others')` |           |         |                |
 | `link`         | `str`                                                                                                                            |           |         |                |
 | `topics`       | `str`                                                                                                                            |           | `''`    |                |
 | `year`         | `enum(1, 2, 3, 4, 5, 6, 7)`                                                                                                      |           |         |                |
