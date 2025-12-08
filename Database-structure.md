@@ -9,24 +9,9 @@ I will use these data types below. Note that they don't suggest anything about t
   - An enum is a set of possible values that the column can have.
   - In the database, `ENUM` can only have string values. Use `INTEGER` to store `enum(int)`s.
 - `date`
-  - Specifically refers to an ISO 8601 date (see below). Should be stored internally as an ordinary string.
+  - Should be stored internally as a `DATETIME`.
 - `color`
   - Specifically refers to a hex code with all letters lowercase e.g. "#abcdef". Should be stored internally as an ordinary string.
-
-## ISO 8601
-ISO 8601 is a standard defined to write timestamps. Its main advantage is that you can sort a list of such dates alphabetically and, because of the way it is written, it will come out sorted chronologically (excluding time zone). In short, the standard is
-```
-YYYY-mm-ddTHH:MM:SSZ
-```
-where
-- YYYY is the year
-- mm is the month
-- dd is the day
-- HH is the hour (24-hour clock)
-- MM is the minute
-- SS is the second
-- Z is the timezone (Singapore's is `+08:00`)
-- T is just the letter T.
 
 # Databases
 - Note that collations only apply to `str`s. If it's blank, that means it's either not a `str` or the collation is supposed to be `utf8mb4_unicode_520_ci`. For more information look at the "MySQL" wiki page.
