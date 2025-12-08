@@ -120,12 +120,12 @@ Despite what it looks like, the original table did not actually store the histor
 | `time_reported` | `date` |           |         |                      |
 
 ## `threads`
-| Name          | Type                                      | Collation | Default | Key properties       |
-|---------------|-------------------------------------------|-----------|---------|----------------------|
-| `id`          | `int`                                     |           |         | PK, AI               |
-| `note_id`     | `int`                                     |           |         | REFERENCES(notes.id) |
-| `title`       | `str`                                     |           |         |                      |
-| `description` | `enum('CollaborationRequest', 'Comment')` |           |         |                      |
+| Name      | Type                                      | Collation | Default | Key properties       |
+|-----------|-------------------------------------------|-----------|---------|----------------------|
+| `id`      | `int`                                     |           |         | PK, AI               |
+| `note_id` | `int`                                     |           |         | REFERENCES(notes.id) |
+| `title`   | `str`                                     |           |         |                      |
+| `type`    | `enum('CollaborationRequest', 'Comment')` |           |         |                      |
 
 ## `messages`
 | Name          | Type   | Collation | Default | Key properties         |
@@ -134,6 +134,6 @@ Despite what it looks like, the original table did not actually store the histor
 | `thread_id`   | `int`  |           |         | REFERENCES(threads.id) |
 | `sender_id`   | `int`  |           |         | REFERENCES(users.id)   |
 | `receiver_id` | `int`  |           |         | REFERENCES(users.id)   |
-| `message`     | `str`  |           |         |                        |
+| `content`     | `str`  |           |         |                        |
 | `read`        | `bool` |           | 0       |                        |
 | `time_sent`   | `date` |           |         |                        |
