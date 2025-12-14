@@ -18,16 +18,15 @@ I will use these data types below. Note that they don't suggest anything about t
 - If there is no default value, then the "default" column will be empty. If it's null, it will be `NULL`. If it's an empty string, it will be `''`.
 - TBC means something is to be confirmed.
 ## `users`
-| Name               | Type   | Collation                                       | Default    | Key properties |
-|--------------------|--------|-------------------------------------------------|------------|----------------|
-| `id`               | `int`  |                                                 |            | PK, AI         |
-| `email`            | `str`  | `utf8mb4_bin`                                   |            | U              |
-| `username`         | `str`  | `utf8mb4_unicode_520_ci`                        |            |                |
-| `tag`              | `str`  | `utf8mb4_bin` or `utf8mb4_unicode_520_ci` (TBC) | `''`       |                |
-| `points`           | `int`  |                                                 | `0`        |                |
-| `pfp_link`         | `str`  | `utf8mb4_bin`                                   | `''` (TBC) |                |
-| `notes_visited`    | `int`  |                                                 | `0`        |                |
-| `last_upload_time` | `date` |                                                 |            |                |
+| Name               | Type   | Collation           | Default    | Key properties |
+|--------------------|--------|---------------------|------------|----------------|
+| `id`               | `int`  |                     |            | PK, AI         |
+| `email`            | `str`  | `utf8mb4_bin`       |            | U              |
+| `username`         | `str`  |                     |            |                |
+| `points`           | `int`  |                     | `0`        |                |
+| `pfp_link`         | `str`  | `utf8mb4_nopad_bin` | `''` (TBC) |                |
+| `notes_visited`    | `int`  |                     | `0`        |                |
+| `last_upload_time` | `date` |                     |            |                |
 
 ## `notes`
 | Name           | Type                                                                                                                             | Collation | Default | Key properties |
