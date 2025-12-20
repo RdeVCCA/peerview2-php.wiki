@@ -284,3 +284,73 @@ See https://www.doctrine-project.org/projects/doctrine-orm/en/3.5/reference/unit
 
 Doctrine only looks at the owning side when it syncs to the database. This means that, if we added a post to `User::posts` but forgot to update the `Post::author`, then Doctrine will not associate the new `Post` with the `User` when it syncs both `User` and `Post` to the database.
 
+### Cascades
+Now, suppose we want to create a new `User` and initialize the `User` with several `Post`s.
+```php
+$user = new User();
+$user->setUsername('author_of_many_posts');
+for ($i = 1; $i <= 10; $i++) {
+    $post = new Post();
+    $post->setTitle("Post number $i");
+    $post->setContent("These are the contents of post number $i");
+    $user->addPost($post);
+}
+$entityManager->persist($user);
+$entityManager->flush();
+```
+
+The code above seems more-or-less correct, but will throw an error. This is because we are not persisting the individual `Post`s that we have created. If the `Post`s are not going to be added to the database, then the `User` cannot be added to the database either.
+
+To fix this, we need to get Doctrine to persist the `Post`s when we persist the `User`. This is done via "cascading":
+```php
+namespace App\Entity;
+
+#[Entity]
+class User
+{
+    #[Id]
+    private int $id;
+
+    #[Column(length: 255)]
+    private string $username;
+
+    /**
+     * @var Collection<int, Post>
+     */
+    #[OneToMany(targetEntity: Post::class, mappedBy: 'author', cascade: ['persist', 'remove'])] // NOTE: the new cascade field
+    private Collection $posts;
+
+    // getters and setters below
+
+    public function __construct() {
+        $this->posts = new ArrayCollection();
+    }
+
+    public function addPost(Post $post) {
+        $post->author = $this;
+        $this->posts[] = $post;
+    }
+
+    public function removePost(...) { ... }
+}
+
+#[Entity]
+class Post
+{
+    #[Id]
+    private int $id;
+
+    #[Column]
+    private string $title;
+
+    #[Column(length: 2048)]
+    private string $content;
+
+    #[ManyToOne(inversedBy: 'posts')]
+    private User $author;
+
+    // getters and setters below
+}
+```
+
+By adding `'persist'` to `cascade`, we tell Doctrine to persist `Posts` in `User::posts` when the `User` is persisted. The `'remove'` does something similar: when the `User` is deleted from the database, their `Post`s are also removed.
