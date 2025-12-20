@@ -69,7 +69,7 @@ The `getQuery()` at the end finishes our method chain and returns a `Query` obje
 $queryBuilder->select('u.username')->from(User::class, 'u')->getQuery()->getResult();
 ```
 
-More complex queries can also be achieved with the query builder. For example:
+More complex queries can also be achieved with the query builder. For example, if we had a field `User::timeJoined` that stored when the `User` signed up for the website, we could do:
 ```php
 $queryBuilder
     ->select('u.username')
