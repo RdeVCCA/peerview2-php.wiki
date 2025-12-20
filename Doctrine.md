@@ -1,7 +1,7 @@
 # Key Concepts
 Symfony uses Doctrine to let users connect to databases. The idea behind Doctrine is that you can write classes that hold data as per usual, then let Doctrine sync your data objects with the database.
 
-For example I could make a simple `User` class that holds their username and user ID:
+For example we could make a simple `User` class that holds their username and user ID:
 ```php
 namespace App\Entity;
 
@@ -13,7 +13,7 @@ class User
 }
 ```
 
-I can then mark the class and attributes with PHP annotations to inform Doctrine about the relationship between this class and my database:
+We can then mark the class and attributes with PHP annotations to inform Doctrine about the relationship between this class and the database:
 ```php
 namespace App\Entity;
 
