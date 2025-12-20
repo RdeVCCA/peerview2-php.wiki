@@ -441,7 +441,7 @@ public function index(EntityManagerInterface $entityManager, UserRepository $use
 For some pages, all you want to do is to get the relevant `User` or `Post` so that you can display its contents. For example:
 ```php
 #[Route('/accounts/{id<\d+>}')] // <\d+> checks if `id` is an integer
-public function accountView($id, UserRepository $userRepository): Response
+public function accountView(int $id, UserRepository $userRepository): Response
 {
     $user = $userRepository->find(id);
     // do stuff with $user
@@ -450,9 +450,22 @@ public function accountView($id, UserRepository $userRepository): Response
 
 This is a pattern that is so common, that the Symfony developers let you request the `User` object directly, provided that the variable that stores the user ID is called `id`:
 ```php
-#[Route('/accounts/{id<\d+>}')]
+#[Route('/accounts/{id<\d+>}')] // we call our user ID `id`
 public function accountView(User $user): Response
 {
     // now you already have $user!
+}
+```
+The added benefit of using this is that Symfony even automatically returns an error 404 when the `User` is not found, which we forgot to include in the code where we manually query the `User`:
+```php
+#[Route('/accounts/{id<\d+>}')]
+public function accountView(int $id, UserRepository $userRepository): Response
+{
+    $user = $userRepository->find(id);
+    // we forgot to handle the "no such user" case!
+    if ($user === null) {
+        throw $this->createNotFoundException("Could not find user with ID $id");
+    }
+    // do stuff with $user
 }
 ```
