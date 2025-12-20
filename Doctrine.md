@@ -7,8 +7,8 @@ namespace App\Entity;
 
 class User
 {
-    private int id;
-    private string username;
+    private int $id;
+    private string $username;
     // getters and setters below
 }
 ```
@@ -21,10 +21,10 @@ namespace App\Entity;
 class User
 {
     #[Id]
-    private int id;
+    private int $id;
 
     #[Column(length: 255)]
-    private string username;
+    private string $username;
 
     // getters and setters below
 }
@@ -132,7 +132,6 @@ An `EntityManager` is a singleton (object) that manages data objects. All data o
 In DQL, there are no `INSERT` or `UPDATE` statements, because users are expected to create new objects/update existing objects and letting the `EntityManager` sync the changes with the database.
 
 When an object is fetched from the database, it is automatically already managed. However, new objects need to be managed by calling `persist()` on them. For example, this is how you create a new user:
-
 ```php
 $newUser = new User();
 // no need to set User::id manually as it is an auotgenerated field
@@ -140,3 +139,148 @@ $newUser->setUsername('cool_new_user'); // give the user a username
 $entityManager->persist($newUser); // informs EntityManager of a new User
 $entityManager->flush(); // gets EntityManager to sync data into the database (save the new User)
 ```
+If `persist()` was not called, then `flush()` will not save the new `User` into the database, as the `EntityManager` would not care about the new `User`.
+
+This is how you update an existing user:
+```php
+$user = $userRepository->find($userId);
+$user->setUsername('cool_new_username');
+$entityManager->flush();
+```
+Notice how there is no need to call `persist()`, because the `EntityManager` already knows about the existence of the `User`.
+
+## Associations
+In SQL we can set up foreign keys to reference the primary keys of other tables. This lets us specify relationships between the different entries in the database.
+
+Doctrine has a similar concept called "associations", which let us specify how fields of one object relate to other classes. For example, if our site was a blog site, then our `User` may create many `Post`s on our website. We can model each class individually:
+```php
+namespace App\Entity;
+
+#[Entity]
+class User
+{
+    #[Id]
+    private int $id;
+
+    #[Column(length: 255)]
+    private string $username;
+
+    // getters and setters below
+}
+
+#[Entity]
+class Post
+{
+    #[Id]
+    private int $id;
+
+    #[Column]
+    private string $title;
+
+    #[Column(length: 2048)] // to keep things simple, let's assume our posts are only 2048 characters long
+    private string $content;
+
+    // getters and setters below
+}
+```
+
+However, if these were our actual classes, then the relationship between a `User` and a `Post` is not modeled in our data classes. Instead, it is more beneficial to have a `User` hold references to `Post`s that the user wrote, and a `Post` to hold a reference to the `User` that wrote it:
+```php
+namespace App\Entity;
+
+#[Entity]
+class User
+{
+    #[Id]
+    private int $id;
+
+    #[Column(length: 255)]
+    private string $username;
+
+    private array $posts;
+
+    // getters and setters below
+}
+
+#[Entity]
+class Post
+{
+    #[Id]
+    private int $id;
+
+    #[Column]
+    private string $title;
+
+    #[Column(length: 2048)] // to keep things simple, let's assume our posts are only 2048 characters long
+    private string $content;
+
+    private User $author;
+
+    // getters and setters below
+}
+```
+
+We can let Doctrine set up the classes like this:
+```php
+namespace App\Entity;
+
+#[Entity]
+class User
+{
+    #[Id]
+    private int $id;
+
+    #[Column(length: 255)]
+    private string $username;
+
+    /**
+     * @var Collection<int, Post>
+     */
+    #[OneToMany(targetEntity: Post::class, mappedBy: 'author')] // specifies that this is the inverse of Post::author
+    private Collection $posts;
+
+    // getters and setters below
+
+    public function __construct() {
+        // we have to manually initialize $this->posts to be an empty array
+        $this->posts = new ArrayCollection();
+    }
+
+    public function addPost(Post $post) {
+        $post->author = $this; // set the post's author to this user (we have to do this manually)
+        $this->posts[] = $post;
+    }
+
+    public function removePost(...) { ... }
+}
+
+#[Entity]
+class Post
+{
+    #[Id]
+    private int $id;
+
+    #[Column]
+    private string $title;
+
+    #[Column(length: 2048)] // to keep things simple, let's assume our posts are only 2048 characters long
+    private string $content;
+
+    #[ManyToOne(inversedBy: 'posts')] // specifies that this is the inverse of User::posts
+    private User $author;
+
+    // getters and setters below
+}
+```
+
+### Owning and Inverse Sides
+Now our program has two sides of truth. To get the relationship between a `User` and a `Post`, we could either use `User::posts` or `Post::author`. Our job as a programmer is to make sure that both sides give the same information: every `Post` that has the same `Post::author` should be stored under that `User`'s `User::posts`.
+
+However, when syncing `User`s and `Post`s to the database, Doctrine only looks at one side. This side is called the "owning" side. The side that isn't the owning side is called the "inverse" side. For a many-to-one association, the owning side is the one that holds a reference to only one object. In other words, the side with `#[OneToMany()]` is the inverse side, while the side with `#[ManyToOne()]` is the owning side.
+
+In our case, `User` holds a reference to many `Post`s, so it is the inverse side, while `Post` holds a reference to only one `User`, so it is the owning side.
+
+See https://www.doctrine-project.org/projects/doctrine-orm/en/3.5/reference/unitofwork-associations.html#association-updates-owning-side-and-inverse-side for how to determine owning and inverse sides for other association types, like `ManyToMany` or `OneToOne`.
+
+Doctrine only looks at the owning side when it syncs to the database. This means that, if we added a post to `User::posts` but forgot to update the `Post::author`, then Doctrine will not associate the new `Post` with the `User` when it syncs both `User` and `Post` to the database.
+
