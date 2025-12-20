@@ -354,3 +354,25 @@ class Post
 ```
 
 By adding `'persist'` to `cascade`, we tell Doctrine to persist `Posts` in `User::posts` when the `User` is persisted. The `'remove'` does something similar: when the `User` is deleted from the database, their `Post`s are also removed.
+
+### Lazy Loading
+(from https://symfony.com/doc/current/doctrine/associations.html#fetching-related-objects)
+
+When you fetch an entity that has a field that references another entity, Doctrine will not actually fill in that field right away. In our example, `Post::author` is a `User`, so when we fetch a `Post`, `Post::author` isn't actually filled in. Likewise, when you fetch a `User`, `User::posts` isn't actually filled in.
+
+You don't notice this because `Post::author` and `User::posts` are private and cannot be accessed unless you call `Post::getAuthor()` and `User::getPosts()`, which actually makes another database query behind the scenes to fetch the relevant `User` and `Post`s.
+
+This "lazy loading" is done to prevent infinite recursion. If Doctrine filled in `Post::author`, then it would have to fetch the `User` and fill in `User::posts`, which would fetch the same `Post` again and fill it with the same `Post::author` and so on.
+
+To force Doctrine to load `Post::author`, you have to manually make a new query and join `p.author`:
+```php
+$postRepository
+    ->createQueryBuilder('p')
+    ->select('p', 'a')
+    ->innerJoin('p.author', 'a') // NOTE
+    ->getQuery()
+    ->getResult()
+;
+```
+
+Now Doctrine will fill in `Post::author`, so when you call `Post::getAuthor()` no new database query is made.
