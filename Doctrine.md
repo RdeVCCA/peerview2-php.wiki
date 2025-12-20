@@ -424,3 +424,35 @@ foreach ($posts as $post) {
 ```
 
 Now `Post::authors` comes populated with `User` objects, and calling `Post::getAuthors()` will not trigger any more database queries.
+
+## Dependency Injection
+So far we keep using variables like `$entityManager`, `$userRepository` without ever explaining where we got them from.
+
+Symfony makes it very easy to get these variables. Simply include them as arguments to your route function, and specify their type (you must specify the type for this to work):
+```php
+#[Route('/')]
+public function index(EntityManagerInterface $entityManager, UserRepository $userRepository): Response
+{
+    // now you can use $entityManager and $userRepository!
+}
+```
+
+### Eliminating Simple Database Queries
+For some pages, all you want to do is to get the relevant `User` or `Post` so that you can display its contents. For example:
+```php
+#[Route('/accounts/{id<\d+>}')] // <\d+> checks if `id` is an integer
+public function accountView($id, UserRepository $userRepository): Response
+{
+    $user = $userRepository->find(id);
+    // do stuff with $user
+}
+```
+
+This is a pattern that is so common, that the Symfony developers let you request the `User` object directly, provided that the variable that stores the user ID is called `id`:
+```php
+#[Route('/accounts/{id<\d+>}')]
+public function accountView(User $user): Response
+{
+    // now you already have $user!
+}
+```
