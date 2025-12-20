@@ -76,7 +76,7 @@ $queryBuilder
     ->from(User::class, 'u')
     ->where('u.timeJoined > :datetime')
     ->setParameter('datetime', new \DateTime())
-    ->orederBy('u.id', 'ASC')
+    ->orderBy('u.id', 'ASC')
     ->getQuery()
 ;
 ```
