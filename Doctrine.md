@@ -21,6 +21,8 @@ namespace App\Entity;
 class User
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column(length: 255)]
@@ -29,6 +31,8 @@ class User
     // getters and setters below
 }
 ```
+
+By annotating the data class, Doctrine can infer how to represent these data types in the database. These data classes become "entities" that Doctrine can manage.
 
 ## DBAL (Database Abstraction Layer)
 Internally Doctrine accesses the database using their own database abstraction layer (DBAL). The main goal of the DBAL is to allow Doctrine code to work with different databases, like MySQL, SQLite, MongoDB, etc., without needing to care too much about the differences between the database implementations.
@@ -42,7 +46,7 @@ For example, in SQL you may write this to get all usernames:
 ```sql
 SELECT username FROM users;
 ```
-In the SQL, `users` refers to the table named `users` in the database. `username` refers to the `username` column in the `users` table.
+In the SQL, `users` refers to the table named `users` in the database, and `username` refers to the `username` column in the `users` table.
 
 However, in DQL you write something like this:
 ```
@@ -65,7 +69,6 @@ The `getQuery()` at the end finishes our method chain and returns a `Query` obje
 $queryBuilder->select('u.username')->from(User::class, 'u')->getQuery()->getResult();
 ```
 
-
 More complex queries can also be achieved with the query builder. For example:
 ```php
 $queryBuilder
@@ -86,7 +89,7 @@ $queryBuilder->select('u')->from(User::class, 'u')->getQuery()->getResult();
 ```
 Doctrine will try to return you an array of `User` objects. This process of filling up objects with your data is called hydration.
 
-However, sometimes it is impossible to perform hydration. For example, if you only want the usernames of users:
+However, sometimes it is impossible to perform hydration on the `User` class. For example, if you only want the usernames of users:
 ```php
 $queryBuilder->select('u.username')->from(User::class, 'u')->getQuery()->getResult();
 ```
@@ -114,6 +117,8 @@ will return something like
 ]
 ```
 even though Doctrine has all the information it needs to make a `User` object.
+
+Generally, Doctrine will return your data classes if you select an entire alias instead of one field. For example, `select('u')` will return a `User` while `select('u.username')` will return an associative array.
 
 ## Repositories
 There are also repositories, which help simplify the process of creating queries. Repositories are classes defined in files in the `src/Repository` folder, and they can be used to replace `from()` statements. Here is the query to get all usernames using a `UserRepository`:
@@ -160,6 +165,8 @@ namespace App\Entity;
 class User
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column(length: 255)]
@@ -172,6 +179,8 @@ class User
 class Post
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column]
@@ -192,6 +201,8 @@ namespace App\Entity;
 class User
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column(length: 255)]
@@ -206,6 +217,8 @@ class User
 class Post
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column]
@@ -228,11 +241,14 @@ namespace App\Entity;
 class User
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column(length: 255)]
     private string $username;
 
+    // NOTE: $posts has changed from type `array` to `Collection`
     /**
      * @var Collection<int, Post>
      */
@@ -258,6 +274,8 @@ class User
 class Post
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column]
@@ -309,6 +327,8 @@ namespace App\Entity;
 class User
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column(length: 255)]
@@ -338,6 +358,8 @@ class User
 class Post
 {
     #[Id]
+    #[GeneratedValue]
+    #[Column]
     private int $id;
 
     #[Column]
@@ -376,3 +398,29 @@ $postRepository
 ```
 
 Now Doctrine will fill in `Post::author`, so when you call `Post::getAuthor()` no new database query is made.
+
+#### n+1 problem
+Knowing the behaviour of lazy loading is very important to avoid the "n+1 problem". Suppose that we have updated our blog site so that multiple people can collaborate to write one post, so each post can have multiple authors. Instead of `Post::author`, we have `Post::authors`.
+
+```php
+$posts = $postRepository->findAll();
+foreach ($posts as $post) {
+    $authors = $post->getAuthors();
+    // display post title and names of authors
+}
+```
+
+Thhe code above seems like a perfectly valid way to get all posts and their authors. Indeed, the code does work, but has a very big performance issue.
+
+Since `Post::authors` is now a collection, it is not loaded when we call `$postRepository->findAll()`. So, when we iterate through each post one by one and call `getAuthors()`, we are making a database query for every post on the site. This is called the "n+1 problem" because we are making `n+1` queries: 1 query to get all posts, and `n` queries to get the authors of each post.
+
+To fix this, we need to tell Doctrine to fetch the authors (or their usernames at least) along with the posts. This is a regular join:
+```php
+$posts = $postRepository->createQueryBuilder('p')->leftJoin('p.authors', 'a')->select('p', 'a')->getQuery()->getResult();
+foreach ($posts as $post) {
+    $authors = $post->getAuthors();
+    // display post title and names of authors
+}
+```
+
+Now `Post::authors` comes populated with `User` objects, and calling `Post::getAuthors()` will not trigger any more database queries.
